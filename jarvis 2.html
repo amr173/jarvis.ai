@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis AI Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Orbitron', monospace;
+            background: radial-gradient(ellipse at center, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e0e0e0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            cursor: default;
+        }
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite alternate;
+            box-shadow: 0 0 10px #fff, 0 0 20px #00bfff, 0 0 30px #00bfff;
+        }
+        .star:nth-child(odd) { animation-delay: 0s; }
+        .star:nth-child(even) { animation-delay: 1.5s; }
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 0.3; transform: scale(1); }
+        }
+        body:hover .star {
+            animation-duration: 2s;
+        }
+        .container {
+            width: 90%;
+            max-width: 700px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            box-shadow: 0 8px 32px rgba(0, 123, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 123, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+        }
+        .title {
+            font-size: 2.5em;
+            color: #00bfff;
+            text-shadow: 0 0 20px #00bfff, 0 0 40px #00bfff;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        .waveform {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 60px;
+            margin-bottom: 20px;
+        }
+        .bar {
+            width: 6px;
+            background: linear-gradient(180deg, #00bfff, #0099cc);
+            margin: 0 3px;
+            border-radius: 3px;
+            animation: wave 1.5s ease-in-out infinite;
+            box-shadow: 0 0 10px #00bfff;
+        }
+        .bar:nth-child(1) { animation-delay: 0s; }
+        .bar:nth-child(2) { animation-delay: 0.1s; }
+        .bar:nth-child(3) { animation-delay: 0.2s; }
+        .bar:nth-child(4) { animation-delay: 0.3s; }
+        .bar:nth-child(5) { animation-delay: 0.4s; }
+        .bar:nth-child(6) { animation-delay: 0.5s; }
+        .bar:nth-child(7) { animation-delay: 0.6s; }
+        .bar:nth-child(8) { animation-delay: 0.7s; }
+        .bar:nth-child(9) { animation-delay: 0.8s; }
+        .bar:nth-child(10) { animation-delay: 0.9s; }
+        @keyframes wave {
+            0%, 100% { height: 15px; }
+            50% { height: 50px; }
+        }
+        .chat-log {
+            height: 350px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            scrollbar-width: thin;
+            scrollbar-color: #00bfff rgba(255, 255, 255, 0.1);
+        }
+        .chat-log::-webkit-scrollbar {
+            width: 8px;
+        }
+        .chat-log::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        .chat-log::-webkit-scrollbar-thumb {
+            background: #00bfff;
+            border-radius: 10px;
+        }
+        .message {
+            margin: 12px 0;
+            padding: 12px 15px;
+            border-radius: 15px;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .user {
+            background: linear-gradient(135deg, rgba(0, 191, 255, 0.4), rgba(0, 153, 204, 0.4));
+            text-align: right;
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.3);
+        }
+        .jarvis {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            text-align: left;
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+        }
+        .input-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #00bfff;
+            box-shadow: 0 0 10px rgba(0, 191, 255, 0.5);
+            outline: none;
+        }
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #00bfff, #0099cc);
+            color: #000;
+            cursor: pointer;
+            font-size: 1em;
+            font-family: inherit;
+            font-weight: 700;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.3);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 191, 255, 0.5);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        #mic-btn {
+            background: transparent;
+            border: 2px solid #00bfff;
+            color: #00bfff;
+            font-size: 1.3em;
+            padding: 10px 14px;
+            box-shadow: none;
+        }
+        #mic-btn:hover {
+            background: #00bfff;
+            color: #000;
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.5);
+        }
+        select {
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        select:focus {
+            border-color: #00bfff;
+            outline: none;
+        }
+        .voice-controls {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+        .voice-controls label {
+            font-weight: 700;
+            color: #00bfff;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="container">
+        <h1 class="title">Jarvis AI Assistant</h1>
+        <div class="waveform" id="waveform">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+        </div>
+        <div class="chat-log" id="chat-log"></div>
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Type your message or use the mic...">
+            <button id="send-btn">Send</button>
+            <button id="mic-btn">🎙️</button>
+        </div>
+        <div class="voice-controls">
+            <label for="voice-select">Voice:</label>
+            <select id="voice-select"></select>
+        </div>
+    </div>
+
+    <script>
+        const chatLog = document.getElementById('chat-log');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const micBtn = document.getElementById('mic-btn');
+        const voiceSelect = document.getElementById('voice-select');
+        const waveform = document.getElementById('waveform');
+        const starsContainer = document.getElementById('stars');
+
+        let recognition;
+        let voices = [];
+        let chatHistory = []; // Reset to empty array for new chat each time
+
+        // Generate interactive stars
+        function createStars() {
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = star.style.height = Math.random() * 3 + 1 + 'px';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        createStars();
+
+        // No loading of chat history - starts fresh each time
+
+        // Add message to chat log
+        function addMessage(sender, text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}`;
+            msgDiv.textContent = text;
+            chatLog.appendChild(msgDiv);
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+        // No saving to localStorage - chat resets on reload
+
+        // Initialize voices
+        function loadVoices() {
+            voices = speechSynthesis.getVoices();
+            voiceSelect.innerHTML = '';
+            voices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                voiceSelect.appendChild(option);
+            });
+        }
+        speechSynthesis.onvoiceschanged = loadVoices;
+        loadVoices();
+
+        // Speak text
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.voice = voices[voiceSelect.value];
+            waveform.style.display = 'flex'; // Show animation
+            speechSynthesis.speak(utterance);
+            utterance.onend = () => waveform.style.display = 'none'; // Hide after speaking
+        }
+
+        // Send message to API
+        async function sendMessage(message) {
+            chatHistory.push({ role: 'user', content: message });
+            addMessage('user', message);
+
+            const apiUrl = 'https://api-inference.huggingface.co/models/microsoft/DialoGPT-medium'; // Free, no key needed
+            // Alternative: Use OpenRouter with your key if you get one
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        inputs: {
+                            past_user_inputs: chatHistory.filter(m => m.role === 'user').map(m => m.content),
+                            generated_responses: chatHistory.filter(m => m.role === 'assistant').map(m => m.content),
+                            text: message
+                        },
+                        parameters: {
+                            max_length: 100,
+                            do_sample: true,
+                            temperature: 0.7
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                const reply = data.generated_text || data[0]?.generated_text || 'Sorry, I couldn\'t generate a response.';
+                chatHistory.push({ role: 'assistant', content: reply });
+                addMessage('jarvis', reply);
+                speak(reply);
+            } catch (error) {
+                addMessage('jarvis', `Error: ${error.message}. Try again or check your connection.`);
+                console.error('API Error Details:', error);
+            }
+        }
+
+        // Send button
+        sendBtn.addEventListener('click', () => {
+            const message = userInput.value.trim();
+            if (message) {
+                sendMessage(message);
+                userInput.value = '';
+            }
+        });
+
+        // Enter key
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendBtn.click();
+        });
+
+        // Microphone
+        micBtn.addEventListener('click', () => {
+            if (!recognition) {
+                recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+                recognition.lang = 'en-US';
+                recognition.interimResults = false;
+                recognition.onstart = () => {
+                    waveform.style.display = 'flex';
+                    micBtn.textContent = '🎙️';
+                };
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    userInput.value = transcript;
+                    sendMessage(transcript);
+                };
+                recognition.onend = () => {
+                    waveform.style.display = 'none';
+                    micBtn.textContent = '🎙️';
+                };
+                recognition.onerror = (event) => {
+                    addMessage('jarvis', `Speech recognition error: ${event.error}`);
+                    waveform.style.display = 'none';
+                    micBtn.textContent = '🎙️';
+                };
+            }
+            recognition.start();
+        });
+    </script>
+</body>
+</html>
